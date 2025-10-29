@@ -3,36 +3,63 @@ import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } fro
 import { Ionicons } from '@expo/vector-icons'
 import { supabase } from '../../lib/supabase'
 import { router } from 'expo-router'
+import { useLocalization } from '../../lib/localization'
 
 export default function LoginForm() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
+    const [loginType, setLoginType] = useState<'email' | 'username'>('email')
+    const { t } = useLocalization()
 
     const handleLogin = async () => {
         if (!email || !password) {
-            Alert.alert('Chyba', 'Vyplňte všechna pole')
+            Alert.alert(t('error'), t('fillAllFields'))
             return
         }
 
         setLoading(true)
         
         try {
-            const { data, error } = await supabase.auth.signInWithPassword({ 
-                email: email.trim().toLowerCase(), 
-                password 
-            })
+            let loginData;
             
-            if (error) {
-                Alert.alert('Chyba přihlášení', error.message)
+            if (loginType === 'email') {
+                // Login with email
+                loginData = await supabase.auth.signInWithPassword({ 
+                    email: email.trim().toLowerCase(), 
+                    password 
+                })
             } else {
-                // Úspěšné přihlášení - AuthContext automaticky zachytí změnu
-                // a přesměruje uživatele
-                console.log('Přihlášení úspěšné:', data.user?.email)
+                // Login with username - first get user's email from username
+                const { data: userData, error: userError } = await supabase
+                    .from('users')
+                    .select('email')
+                    .eq('username', email.trim().toLowerCase())
+                    .single()
+                
+                if (userError || !userData) {
+                    Alert.alert(t('loginError'), 'Username not found')
+                    setLoading(false)
+                    return
+                }
+                
+                // Then login with the found email
+                loginData = await supabase.auth.signInWithPassword({ 
+                    email: userData.email, 
+                    password 
+                })
+            }
+            
+            if (loginData.error) {
+                Alert.alert(t('loginError'), loginData.error.message)
+            } else {
+                // Úspěšné přihlášení - přesměrování na homepage
+                console.log(t('loginSuccessful'), loginData.data.user?.email)
+                router.replace('/')
             }
         } catch (error) {
-            Alert.alert('Chyba', 'Neočekávaná chyba při přihlašování')
+            Alert.alert(t('error'), t('unexpectedError'))
         } finally {
             setLoading(false)
         }
@@ -40,17 +67,43 @@ export default function LoginForm() {
 
     return (
         <View className='space-y-6'>
-            {/* Email Input */}
-            <View className='bg-[#1a1a1a]/90 rounded-2xl border border-[#333] shadow-lg mb-[2rem]'>
+            {/* Email/Username Input with Toggle */}
+            <View className='bg-[#1a1a1a]/90 rounded-2xl border border-[#333] shadow-lg mb-[1.5rem]'>
                 <View className='flex-row items-center px-4 py-4'>
-                    <Ionicons name="mail-outline" size={20} color="#9CA3AF" />
+                    {/* Small Toggle Button */}
+                    <View className='bg-[#2a2a2a] rounded-lg p-1 mr-3'>
+                        <View className='flex-row'>
+                            <TouchableOpacity
+                                className={`px-2 py-1 rounded ${loginType === 'email' ? 'bg-blue-600' : 'bg-transparent'}`}
+                                onPress={() => setLoginType('email')}
+                            >
+                                <Ionicons 
+                                    name="mail-outline" 
+                                    size={14} 
+                                    color={loginType === 'email' ? 'white' : '#9CA3AF'} 
+                                />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                className={`px-2 py-1 rounded ${loginType === 'username' ? 'bg-blue-600' : 'bg-transparent'}`}
+                                onPress={() => setLoginType('username')}
+                            >
+                                <Ionicons 
+                                    name="person-outline" 
+                                    size={14} 
+                                    color={loginType === 'username' ? 'white' : '#9CA3AF'} 
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                    
+                    {/* Input Field */}
                     <TextInput
-                        className='flex-1 ml-3 text-white text-base'
-                        placeholder="Email"
+                        className='flex-1 text-white text-base'
+                        placeholder={loginType === 'email' ? t('email') : 'Username'}
                         placeholderTextColor="#9CA3AF"
                         value={email}
                         onChangeText={setEmail}
-                        keyboardType="email-address"
+                        keyboardType={loginType === 'email' ? "email-address" : "default"}
                         autoCapitalize="none"
                         autoCorrect={false}
                     />
@@ -63,7 +116,7 @@ export default function LoginForm() {
                     <Ionicons name="lock-closed-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Heslo"
+                        placeholder={t('password')}
                         placeholderTextColor="#9CA3AF"
                         value={password}
                         onChangeText={setPassword}
@@ -82,7 +135,7 @@ export default function LoginForm() {
 
             {/* Forgot Password */}
             <TouchableOpacity className='self-end mt-2'>
-                <Text className='text-blue-400 text-sm font-medium'>Zapomenuté heslo?</Text>
+                <Text className='text-blue-400 text-sm font-medium'>{t('forgotPassword')}</Text>
             </TouchableOpacity>
 
             {/* Login Button */}
@@ -95,14 +148,14 @@ export default function LoginForm() {
                     <View className='flex-row items-center justify-center'>
                         <ActivityIndicator color="white" size="small" />
                         <Text className='text-white ml-2 font-semibold text-lg'>
-                            Přihlašuji...
+                            {t('loggingIn')}
                         </Text>
                     </View>
                 ) : (
                     <View className='flex-row items-center justify-center'>
                         <Ionicons name="log-in" size={20} color="white" />
                         <Text className='text-white ml-2 font-semibold text-lg'>
-                            Přihlásit se
+                            {t('loginButton')}
                         </Text>
                     </View>
                 )}
@@ -110,9 +163,9 @@ export default function LoginForm() {
 
             {/* Register Link */}
             <View className='flex-row justify-center items-center mt-4'>
-                <Text className='text-gray-400 text-sm'>Nemáte účet? </Text>
+                <Text className='text-gray-400 text-sm'>{t('noAccount')} </Text>
                 <TouchableOpacity onPress={() => router.push('/auth?mode=register')}>
-                    <Text className='text-blue-400 text-sm font-medium'>Zaregistrujte se</Text>
+                    <Text className='text-blue-400 text-sm font-medium'>{t('signUpHere')}</Text>
                 </TouchableOpacity>
             </View>
         </View>

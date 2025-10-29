@@ -1,6 +1,7 @@
 import React from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { useLocalization } from '../../lib/localization'
 
 interface AuthToggleProps {
     mode: 'login' | 'register'
@@ -8,6 +9,7 @@ interface AuthToggleProps {
 }
 
 export default function AuthToggle({ mode, onModeChange }: AuthToggleProps) {
+    const { t } = useLocalization()
     console.log('AuthToggle mode:', mode) // Debug výpis
     
     return (
@@ -33,7 +35,7 @@ export default function AuthToggle({ mode, onModeChange }: AuthToggleProps) {
                         <Text className={`ml-2 font-semibold ${
                             mode === 'login' ? 'text-white' : 'text-gray-400'
                         }`}>
-                            Přihlášení
+                            {t('loginMode')}
                         </Text>
                     </View>
                 </TouchableOpacity>
@@ -57,7 +59,7 @@ export default function AuthToggle({ mode, onModeChange }: AuthToggleProps) {
                         <Text className={`ml-2 font-semibold ${
                             mode === 'register' ? 'text-white' : 'text-gray-400'
                         }`}>
-                            Registrace
+                            {t('registerMode')}
                         </Text>
                     </View>
                 </TouchableOpacity>

@@ -5,10 +5,12 @@ import LoginForm from './components/Auth/LoginForm'
 import RegisterForm from './components/Auth/RegisterForm'
 import { useLocalSearchParams, router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useLocalization } from './lib/localization'
 
 export default function Auth() {
     const { mode } = useLocalSearchParams()
     const currentMode = mode === 'register' ? 'register' : 'login'
+    const { t } = useLocalization()
     
     // Získání šířky obrazovky pro responzivní animace
     const screenWidth = Dimensions.get('window').width
@@ -76,7 +78,6 @@ export default function Auth() {
                             />
                         </View>
                     </View>
-
                     {/* Navigation Toggle */}
                     <View className='mx-6 mb-8 mt-[-3rem]'>
                         <View className='bg-[#1a1a1a]/95 rounded-2xl p-1.5 border border-[#333]/50 shadow-2xl backdrop-blur-sm'>
@@ -118,7 +119,7 @@ export default function Auth() {
                                         <Text className={`ml-2 font-bold text-base ${
                                             currentMode === 'login' ? 'text-white' : 'text-gray-400'
                                         }`}>
-                                            Přihlášení
+                                            {t('loginMode')}
                                         </Text>
                                     </View>
                                 </TouchableOpacity>
@@ -145,7 +146,7 @@ export default function Auth() {
                                         <Text className={`ml-2 font-bold text-base ${
                                             currentMode === 'register' ? 'text-white' : 'text-gray-400'
                                         }`}>
-                                            Registrace
+                                            {t('registerMode')}
                                         </Text>
                                     </View>
                                 </TouchableOpacity>
@@ -176,12 +177,12 @@ export default function Auth() {
                                     </View>
                                 </View>
                                 <Text className='text-2xl font-bold text-white text-center mb-2'>
-                                    {currentMode === 'login' ? 'Vítej zpět!' : 'Vytvoř si účet'}
+                                    {currentMode === 'login' ? t('welcomeBack') : t('createAccount')}
                                 </Text>
                                 <Text className='text-gray-400 text-center text-base'>
                                     {currentMode === 'login' 
-                                        ? 'Přihlaš se a pokračuj ve svých úkolech' 
-                                        : 'Zaregistruj se a začni svou cestu k úspěchu'
+                                        ? t('loginSubtitle') 
+                                        : t('registerSubtitle')
                                     }
                                 </Text>
                             </View>

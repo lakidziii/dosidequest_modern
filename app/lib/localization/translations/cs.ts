@@ -1,4 +1,4 @@
-export const translations = {
+export const cs = {
   // Obecné
   welcome: 'Vítej',
   continue: 'Pokračovat',
@@ -27,13 +27,59 @@ export const translations = {
   settings: 'Nastavení',
   videos: 'Videa',
   
-  // Auth
+  // Auth - Basic
   login: 'Přihlásit se',
   register: 'Registrovat se',
   email: 'E-mail',
   password: 'Heslo',
   confirmPassword: 'Potvrdit heslo',
   forgotPassword: 'Zapomenuté heslo?',
+  
+  // Auth - Extended
+  username: 'Uživatelské jméno',
+  nickname: 'Přezdívka (volitelné)',
+  loginButton: 'Přihlásit se',
+  registerButton: 'Vytvořit účet',
+  loggingIn: 'Přihlašuji...',
+  registering: 'Registruji...',
+  
+  // Auth - Mode Selection
+  loginMode: 'Přihlášení',
+  registerMode: 'Registrace',
+  
+  // Auth - Welcome Messages
+  welcomeBack: 'Vítej zpět',
+  loginSubtitle: 'Přihlaš se a pokračuj ve svých úkolech',
+  createAccount: 'Vytvoř si účet',
+  registerSubtitle: 'Zaregistruj se a začni svou cestu k úspěchu',
+  
+  // Auth - Links
+  noAccount: 'Nemáte účet?',
+  signUpHere: 'Zaregistrujte se',
+  haveAccount: 'Už máte účet?',
+  signInHere: 'Přihlaste se',
+  
+  // Auth - Password Requirements
+  passwordRequirements: 'Požadavky na heslo:',
+  atLeast6Characters: 'Alespoň 6 znaků',
+  passwordsMatch: 'Hesla se shodují',
+  
+  // Auth - Validation Messages
+  fillAllFields: 'Vyplňte všechna pole',
+  loginError: 'Chyba přihlášení',
+  registrationError: 'Chyba registrace',
+  unexpectedError: 'Neočekávaná chyba při přihlašování',
+  unexpectedRegError: 'Neočekávaná chyba při registraci',
+  registrationSuccess: 'Registrace úspěšná!',
+  accountCreated: 'Váš účet byl vytvořen. Nyní se můžete přihlásit.',
+  usernameTooShort: 'Uživatelské jméno musí mít alespoň 3 znaky',
+  usernameRequired: 'Uživatelské jméno je povinné',
+  emailRequired: 'Email je povinný',
+  validEmail: 'Zadejte platný email',
+  passwordRequired: 'Heslo je povinné',
+  passwordTooShort: 'Heslo musí mít alespoň 6 znaků',
+  passwordsDontMatch: 'Hesla se neshodují',
+  loginSuccessful: 'Přihlášení úspěšné:',
   
   // Settings
   language: 'Jazyk',

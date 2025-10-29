@@ -11,6 +11,7 @@ export interface User {
   rank: number
   xp: number
   achievements: string[]
+  friends: string[]  // Pole ID přátel
   created_at: string
   updated_at: string
 }
@@ -31,6 +32,7 @@ export interface UpdateUserData {
   rank?: number
   xp?: number
   achievements?: string[]
+  friends?: string[]  // Pole ID přátel
 }
 
 export interface UserProfile {
@@ -41,6 +43,18 @@ export interface UserProfile {
   rank: number
   xp: number
   achievements: string[]
+  friends: string[]  // Pole ID přátel
+  created_at: string
+}
+
+// Typy pro žádosti o přátelství
+export interface FriendRequest {
+  id: string
+  from_user_id: string
+  to_user_id: string
+  from_user: UserProfile
+  to_user: UserProfile
+  status: 'pending' | 'accepted' | 'declined'
   created_at: string
 }
 

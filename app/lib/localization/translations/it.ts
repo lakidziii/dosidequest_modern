@@ -1,4 +1,4 @@
-export const translations = {
+export const it = {
   // Generale
   welcome: 'Benvenuto',
   continue: 'Continua',
@@ -9,6 +9,10 @@ export const translations = {
   loading: 'Caricamento...',
   error: 'Errore',
   success: 'Successo',
+  confirm: 'Conferma',
+  back: 'Indietro',
+  next: 'Avanti',
+  done: 'Fatto',
   
   // Welcome Page
   welcomeToSudo: 'Benvenuto in Sudo',
@@ -34,6 +38,53 @@ export const translations = {
   password: 'Password',
   confirmPassword: 'Conferma password',
   forgotPassword: 'Password dimenticata?',
+  username: 'Nome utente',
+  nickname: 'Soprannome (opzionale)',
+  
+  // Auth Mode Selection
+  loginMode: 'Accesso',
+  registerMode: 'Registrazione',
+  
+  // Auth Welcome Messages
+  welcomeBack: 'Bentornato',
+  loginSubtitle: 'Accedi e continua i tuoi compiti',
+  createAccount: 'Crea account',
+  registerSubtitle: 'Registrati e inizia il tuo percorso verso il successo',
+  
+  // Auth Buttons
+  loginButton: 'Accedi',
+  registerButton: 'Crea account',
+  loggingIn: 'Accesso in corso...',
+  registering: 'Registrazione in corso...',
+  
+  // Auth Links
+  noAccount: 'Non hai un account?',
+  createAccountHere: 'Creane uno qui',
+  haveAccount: 'Hai già un account?',
+  signInHere: 'Accedi qui',
+  
+  // Password Requirements
+  passwordRequirements: 'Requisiti password:',
+  atLeast6Characters: 'Almeno 6 caratteri',
+  passwordsMatch: 'Le password corrispondono',
+  
+  // Validation Messages
+  emailRequired: 'Email è obbligatoria',
+  passwordRequired: 'Password è obbligatoria',
+  usernameRequired: 'Nome utente è obbligatorio',
+  validEmail: 'Inserisci un email valida',
+  passwordTooShort: 'La password deve avere almeno 6 caratteri',
+  usernameTooShort: 'Il nome utente deve avere almeno 3 caratteri',
+  passwordsDontMatch: 'Le password non corrispondono',
+  
+  // Success/Error Messages
+  loginSuccess: 'Accesso riuscito!',
+  loginError: 'Errore di accesso',
+  registrationSuccess: 'Registrazione riuscita!',
+  registrationError: 'Errore di registrazione',
+  accountCreated: 'Il tuo account è stato creato. Ora puoi accedere.',
+  unexpectedLoginError: 'Errore imprevisto durante l\'accesso',
+  unexpectedRegError: 'Errore imprevisto durante la registrazione',
   
   // Impostazioni
   language: 'Lingua',

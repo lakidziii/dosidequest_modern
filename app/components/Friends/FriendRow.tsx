@@ -7,10 +7,36 @@ type Props = {
   status?: 'online' | 'offline'
   isFriend?: boolean
   onPressPrimary?: () => void
+  primaryButtonText?: string
 }
 
-const FriendRow = ({ name, status = 'offline', isFriend = true, onPressPrimary }: Props) => {
+const FriendRow = ({ 
+  name, 
+  status = 'offline', 
+  isFriend = true, 
+  onPressPrimary,
+  primaryButtonText
+}: Props) => {
   const isOnline = status === 'online'
+  
+  const getButtonText = () => {
+    if (primaryButtonText) return primaryButtonText
+    return isFriend ? 'Odebrat' : 'Přidat'
+  }
+
+  const getButtonStyle = () => {
+    if (isFriend) {
+      return 'bg-red-600' // Červené pozadí pro odebrání
+    }
+    return 'bg-[#6EC1FF]' // Modré pozadí pro přidání
+  }
+
+  const getTextStyle = () => {
+    if (isFriend) {
+      return 'text-white font-semibold' // Bílý text pro odebrání
+    }
+    return 'text-[#151312] font-semibold' // Tmavý text pro přidání
+  }
 
   return (
     <View className="flex-row items-center justify-between py-2">
@@ -24,14 +50,16 @@ const FriendRow = ({ name, status = 'offline', isFriend = true, onPressPrimary }
           </View>
         </View>
       </View>
-      <TouchableOpacity
-        onPress={onPressPrimary}
-        className={`px-3 py-1 rounded-xl ${isFriend ? 'bg-[#2a293c]' : 'bg-[#6EC1FF]'} `}
-      >
-        <Text className={`text-sm ${isFriend ? 'text-gray-200' : 'text-[#151312] font-semibold'}`}>
-          {isFriend ? 'Message' : 'Add'}
-        </Text>
-      </TouchableOpacity>
+      {onPressPrimary && (
+        <TouchableOpacity
+          onPress={onPressPrimary}
+          className={`px-3 py-1 rounded-xl ${getButtonStyle()}`}
+        >
+          <Text className={`text-sm ${getTextStyle()}`}>
+            {getButtonText()}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   )
 }

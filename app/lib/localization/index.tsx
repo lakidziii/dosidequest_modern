@@ -18,31 +18,31 @@ export const LANGUAGES = {
 } as const
 
 // Import všech překladů
-import { translations as csTranslations } from './translations/cs'
-import { translations as skTranslations } from './translations/sk'
-import { translations as enTranslations } from './translations/en'
-import { translations as plTranslations } from './translations/pl'
-import { translations as deTranslations } from './translations/de'
-import { translations as esTranslations } from './translations/es'
-import { translations as frTranslations } from './translations/fr'
-import { translations as ruTranslations } from './translations/ru'
-import { translations as itTranslations } from './translations/it'
+import { cs } from './translations/cs'
+import { sk } from './translations/sk'
+import { en } from './translations/en'
+import { pl } from './translations/pl'
+import { de } from './translations/de'
+import { es } from './translations/es'
+import { fr } from './translations/fr'
+import { ru } from './translations/ru'
+import { it } from './translations/it'
 
 // Všechny překlady
 const allTranslations = {
-  cs: csTranslations,
-  sk: skTranslations,
-  en: enTranslations,
-  pl: plTranslations,
-  de: deTranslations,
-  es: esTranslations,
-  fr: frTranslations,
-  ru: ruTranslations,
-  it: itTranslations
+  cs: cs,
+  sk: sk,
+  en: en,
+  pl: pl,
+  de: de,
+  es: es,
+  fr: fr,
+  ru: ru,
+  it: it
 }
 
 // Typ pro překlady (odvozený z českých překladů)
-export type TranslationKeys = typeof csTranslations
+export type TranslationKeys = typeof cs
 
 // Context pro lokalizaci
 interface LocalizationContextType {

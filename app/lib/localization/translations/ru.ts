@@ -1,4 +1,4 @@
-export const translations = {
+export const ru = {
   // Общее
   welcome: 'Добро пожаловать',
   continue: 'Продолжить',
@@ -34,6 +34,18 @@ export const translations = {
   password: 'Пароль',
   confirmPassword: 'Подтвердить пароль',
   forgotPassword: 'Забыли пароль?',
+  username: 'Имя пользователя',
+  nickname: 'Никнейм (необязательно)',
+  
+  // Auth Mode Selection
+  loginMode: 'Вход',
+  registerMode: 'Регистрация',
+  
+  // Auth Welcome Messages
+  welcomeBack: 'Добро пожаловать обратно',
+  loginSubtitle: 'Войдите и продолжите свои задачи',
+  createAccount: 'Создать аккаунт',
+  registerSubtitle: 'Зарегистрируйтесь и начните свой путь к успеху',
   
   // Настройки
   language: 'Язык',

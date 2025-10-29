@@ -4,9 +4,11 @@ import { images } from '@/constants/images'
 import LoginForm from './LoginForm'
 import RegisterForm from './RegisterForm'
 import AuthToggle from './AuthToggle'
+import { useLocalization } from '../../lib/localization'
 
 export default function AuthScreen() {
     const [mode, setMode] = useState<'login' | 'register'>('login')
+    const { t } = useLocalization()
 
     console.log('AuthScreen mode:', mode) // Debug výpis
 
@@ -36,7 +38,7 @@ export default function AuthScreen() {
                             DoSideQuest
                         </Text>
                         <Text className='text-lg text-gray-300 font-medium'>
-                            Začni svou cestu k úspěchu
+                            {t('startYourJourney')}
                         </Text>
                     </View>
 

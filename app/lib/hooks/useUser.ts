@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { User, UserProfile } from '../types/user'
+import { useState, useEffect, useCallback } from 'react'
+import { User, UserProfile, FriendRequest } from '../types/user'
 import { UserService } from '../services/userService'
 import { useAuth } from '../../components/Auth/AuthContext'
 
@@ -78,6 +78,124 @@ export function useUser() {
     return { success: true, error: null }
   }
 
+  // === FUNKCE PRO SPRÁVU PŘÁTEL ===
+
+  const addFriend = async (friendId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.addFriend(user.id, friendId)
+    
+    if (result.error) {
+      setError(result.error)
+      return { success: false, error: result.error }
+    }
+
+    // Znovu načteme uživatele, aby se aktualizoval seznam přátel
+    await loadUser(user.id)
+    return { success: true, error: null }
+  }
+
+  const removeFriend = async (friendId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.removeFriend(user.id, friendId)
+    
+    if (result.error) {
+      setError(result.error)
+      return { success: false, error: result.error }
+    }
+
+    // Znovu načteme uživatele, aby se aktualizoval seznam přátel
+    await loadUser(user.id)
+    return { success: true, error: null }
+  }
+
+  const getFriends = async () => {
+    if (!user) return { friends: [], error: 'Žádný uživatel není přihlášen' }
+
+    const { friends, error: friendsError } = await UserService.getFriends(user.id)
+    
+    if (friendsError) {
+      setError(friendsError)
+      return { friends: [], error: friendsError }
+    }
+
+    return { friends, error: null }
+  }
+
+  const isFriend = async (friendId: string) => {
+    if (!user) return { isFriend: false, error: 'Žádný uživatel není přihlášen' }
+
+    const { isFriend: friendStatus, error: checkError } = await UserService.isFriend(user.id, friendId)
+    
+    if (checkError) {
+      setError(checkError)
+      return { isFriend: false, error: checkError }
+    }
+
+    return { isFriend: friendStatus, error: null }
+  }
+
+  // === FUNKCE PRO ŽÁDOSTI O PŘÁTELSTVÍ ===
+
+  const sendFriendRequest = async (friendId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.sendFriendRequest(user.id, friendId)
+    
+    if (result.error) {
+      setError(result.error)
+      return { success: false, error: result.error }
+    }
+
+    // Znovu načteme uživatele, aby se aktualizovaly žádosti
+    await loadUser(user.id)
+    return { success: true, error: null }
+  }
+
+  const acceptFriendRequest = async (fromUserId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.acceptFriendRequest(user.id, fromUserId)
+    
+    if (result.error) {
+      setError(result.error)
+      return { success: false, error: result.error }
+    }
+
+    // Znovu načteme uživatele, aby se aktualizovaly přátelé a žádosti
+    await loadUser(user.id)
+    return { success: true, error: null }
+  }
+
+  const declineFriendRequest = async (fromUserId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.declineFriendRequest(user.id, fromUserId)
+    
+    if (result.error) {
+      setError(result.error)
+      return { success: false, error: result.error }
+    }
+
+    // Znovu načteme uživatele, aby se aktualizovaly žádosti
+    await loadUser(user.id)
+    return { success: true, error: null }
+  }
+
+  const getFriendRequests = async () => {
+    if (!user) return { requests: [], error: 'Žádný uživatel není přihlášen' }
+
+    const { requests, error: requestsError } = await UserService.getFriendRequests(user.id)
+    
+    if (requestsError) {
+      setError(requestsError)
+      return { requests: [], error: requestsError }
+    }
+
+    return { requests, error: null }
+  }
+
   return {
     user,
     loading,
@@ -85,6 +203,16 @@ export function useUser() {
     updateUser,
     addXP,
     addAchievement,
+    // Funkce pro správu přátel
+    addFriend,
+    removeFriend,
+    getFriends,
+    isFriend,
+    // Funkce pro žádosti o přátelství
+    sendFriendRequest,
+    acceptFriendRequest,
+    declineFriendRequest,
+    getFriendRequests,
     refetch: () => authUser && loadUser(authUser.id)
   }
 }
@@ -151,5 +279,182 @@ export function useTopUsers(limit: number = 10) {
     loading,
     error,
     refetch: loadTopUsers
+  }
+}
+
+// Hook pro správu přátel
+export function useFriends(userId?: string) {
+  const [friends, setFriends] = useState<UserProfile[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { user: currentUser } = useAuth()
+
+  const targetUserId = userId || currentUser?.id
+
+  useEffect(() => {
+    if (targetUserId) {
+      loadFriends()
+    }
+  }, [targetUserId])
+
+  const loadFriends = async () => {
+    if (!targetUserId) return
+
+    setLoading(true)
+    setError(null)
+    
+    const { friends: friendsList, error: friendsError } = await UserService.getFriends(targetUserId)
+    
+    if (friendsError) {
+      setError(friendsError)
+    } else {
+      setFriends(friendsList)
+    }
+    
+    setLoading(false)
+  }
+
+  const addFriend = async (friendId: string) => {
+    if (!targetUserId) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.addFriend(targetUserId, friendId)
+    
+    if (result.success) {
+      // Znovu načteme seznam přátel
+      await loadFriends()
+    } else {
+      setError(result.error)
+    }
+    
+    return result
+  }
+
+  const removeFriend = async (friendId: string) => {
+    if (!targetUserId) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.removeFriend(targetUserId, friendId)
+    
+    if (result.success) {
+      // Znovu načteme seznam přátel
+      await loadFriends()
+    } else {
+      setError(result.error)
+    }
+    
+    return result
+  }
+
+  const checkFriendship = async (friendId: string) => {
+    if (!targetUserId) return { isFriend: false, error: 'Žádný uživatel není přihlášen' }
+
+    return await UserService.isFriend(targetUserId, friendId)
+  }
+
+  return {
+    friends,
+    loading,
+    error,
+    addFriend,
+    removeFriend,
+    checkFriendship,
+    refetch: loadFriends
+  }
+}
+
+// Hook pro správu žádostí o přátelství
+export function useFriendRequests() {
+  const [requests, setRequests] = useState<FriendRequest[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth()
+
+  const loadRequests = useCallback(async () => {
+    if (!user) {
+      console.log('useFriendRequests: Žádný uživatel není přihlášen')
+      return
+    }
+
+    console.log('useFriendRequests: Načítám žádosti pro uživatele:', user.id)
+    setLoading(true)
+    setError(null)
+
+    try {
+      const { requests: fetchedRequests, error: requestsError } = await UserService.getFriendRequests(user.id)
+      
+      console.log('useFriendRequests: Výsledek načítání žádostí:', {
+        requests: fetchedRequests,
+        error: requestsError,
+        count: fetchedRequests?.length || 0
+      })
+      
+      if (requestsError) {
+        console.error('useFriendRequests: Chyba při načítání žádostí:', requestsError)
+        setError(requestsError)
+      } else {
+        console.log('useFriendRequests: Nastavuji žádosti:', fetchedRequests)
+        setRequests(fetchedRequests)
+      }
+    } catch (err) {
+      console.error('useFriendRequests: Neočekávaná chyba:', err)
+      setError('Chyba při načítání žádostí o přátelství')
+    } finally {
+      setLoading(false)
+    }
+  }, [user])
+
+  useEffect(() => {
+    loadRequests()
+  }, [loadRequests])
+
+  const acceptRequest = async (fromUserId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.acceptFriendRequest(user.id, fromUserId)
+    
+    if (result.success) {
+      // Odstraníme žádost ze seznamu
+      setRequests(prev => prev.filter(req => req.from_user_id !== fromUserId))
+    } else {
+      setError(result.error)
+    }
+
+    return result
+  }
+
+  const declineRequest = async (fromUserId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.declineFriendRequest(user.id, fromUserId)
+    
+    if (result.success) {
+      // Odstraníme žádost ze seznamu
+      setRequests(prev => prev.filter(req => req.from_user_id !== fromUserId))
+    } else {
+      setError(result.error)
+    }
+
+    return result
+  }
+
+  const sendRequest = async (toUserId: string) => {
+    if (!user) return { success: false, error: 'Žádný uživatel není přihlášen' }
+
+    const result = await UserService.sendFriendRequest(user.id, toUserId)
+    
+    if (result.error) {
+      setError(result.error)
+    }
+
+    return result
+  }
+
+  return {
+    requests,
+    loading,
+    error,
+    acceptRequest,
+    declineRequest,
+    sendRequest,
+    refetch: loadRequests
   }
 }

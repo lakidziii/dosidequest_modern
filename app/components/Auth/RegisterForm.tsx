@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } fro
 import { Ionicons } from '@expo/vector-icons'
 import { UserService } from '../../lib/services/userService'
 import { router } from 'expo-router'
+import { useLocalization } from '../../lib/localization'
 
 export default function RegisterForm() {
     const [username, setUsername] = useState('')
@@ -13,34 +14,35 @@ export default function RegisterForm() {
     const [loading, setLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const { t } = useLocalization()
 
     const validateForm = () => {
         if (!username.trim()) {
-            Alert.alert('Chyba', 'Uživatelské jméno je povinné')
+            Alert.alert(t('error'), t('usernameRequired'))
             return false
         }
         if (username.length < 3) {
-            Alert.alert('Chyba', 'Uživatelské jméno musí mít alespoň 3 znaky')
+            Alert.alert(t('error'), t('usernameTooShort'))
             return false
         }
         if (!email.trim()) {
-            Alert.alert('Chyba', 'Email je povinný')
+            Alert.alert(t('error'), t('emailRequired'))
             return false
         }
         if (!email.includes('@')) {
-            Alert.alert('Chyba', 'Zadejte platný email')
+            Alert.alert(t('error'), t('validEmail'))
             return false
         }
         if (!password) {
-            Alert.alert('Chyba', 'Heslo je povinné')
+            Alert.alert(t('error'), t('passwordRequired'))
             return false
         }
         if (password.length < 6) {
-            Alert.alert('Chyba', 'Heslo musí mít alespoň 6 znaků')
+            Alert.alert(t('error'), t('passwordTooShort'))
             return false
         }
         if (password !== confirmPassword) {
-            Alert.alert('Chyba', 'Hesla se neshodují')
+            Alert.alert(t('error'), t('passwordsDontMatch'))
             return false
         }
         return true
@@ -61,11 +63,11 @@ export default function RegisterForm() {
             })
 
             if (error) {
-                Alert.alert('Chyba registrace', error)
+                Alert.alert(t('registrationError'), error)
             } else {
                 Alert.alert(
-                    'Registrace úspěšná!', 
-                    'Váš účet byl vytvořen. Nyní se můžete přihlásit.',
+                    t('registrationSuccess'), 
+                    t('accountCreated'),
                     [
                         {
                             text: 'OK',
@@ -75,7 +77,7 @@ export default function RegisterForm() {
                 )
             }
         } catch (error) {
-            Alert.alert('Chyba', 'Neočekávaná chyba při registraci')
+            Alert.alert(t('error'), t('unexpectedRegError'))
         } finally {
             setLoading(false)
         }
@@ -89,7 +91,7 @@ export default function RegisterForm() {
                     <Ionicons name="person-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Uživatelské jméno"
+                        placeholder={t('username')}
                         placeholderTextColor="#9CA3AF"
                         value={username}
                         onChangeText={setUsername}
@@ -106,7 +108,7 @@ export default function RegisterForm() {
                     <Ionicons name="happy-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Přezdívka (volitelné)"
+                        placeholder={t('nickname')}
                         placeholderTextColor="#9CA3AF"
                         value={nickname}
                         onChangeText={setNickname}
@@ -122,7 +124,7 @@ export default function RegisterForm() {
                     <Ionicons name="mail-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Email"
+                        placeholder={t('email')}
                         placeholderTextColor="#9CA3AF"
                         value={email}
                         onChangeText={setEmail}
@@ -139,7 +141,7 @@ export default function RegisterForm() {
                     <Ionicons name="lock-closed-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Heslo"
+                        placeholder={t('password')}
                         placeholderTextColor="#9CA3AF"
                         value={password}
                         onChangeText={setPassword}
@@ -162,7 +164,7 @@ export default function RegisterForm() {
                     <Ionicons name="lock-closed-outline" size={20} color="#9CA3AF" />
                     <TextInput
                         className='flex-1 ml-3 text-white text-base'
-                        placeholder="Potvrdit heslo"
+                        placeholder={t('confirmPassword')}
                         placeholderTextColor="#9CA3AF"
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
@@ -181,7 +183,7 @@ export default function RegisterForm() {
 
             {/* Password Requirements */}
             <View className='bg-[#1a1a1a]/50 rounded-xl p-4 border border-[#333]/50 mt-3'>
-                <Text className='text-gray-400 text-sm mb-3 font-medium'>Požadavky na heslo:</Text>
+                <Text className='text-gray-400 text-sm mb-3 font-medium'>{t('passwordRequirements')}</Text>
                 <View className='space-y-2'>
                     <View className='flex-row items-center'>
                         <Ionicons 
@@ -190,7 +192,7 @@ export default function RegisterForm() {
                             color={password.length >= 6 ? "#10B981" : "#9CA3AF"} 
                         />
                         <Text className={`ml-2 text-sm ${password.length >= 6 ? 'text-green-400' : 'text-gray-400'}`}>
-                            Alespoň 6 znaků
+                            {t('atLeast6Characters')}
                         </Text>
                     </View>
                     <View className='flex-row items-center'>
@@ -200,7 +202,7 @@ export default function RegisterForm() {
                             color={password === confirmPassword && password.length > 0 ? "#10B981" : "#9CA3AF"} 
                         />
                         <Text className={`ml-2 text-sm ${password === confirmPassword && password.length > 0 ? 'text-green-400' : 'text-gray-400'}`}>
-                            Hesla se shodují
+                            {t('passwordsMatch')}
                         </Text>
                     </View>
                 </View>
@@ -216,14 +218,14 @@ export default function RegisterForm() {
                     <View className='flex-row items-center justify-center'>
                         <ActivityIndicator color="white" size="small" />
                         <Text className='text-white ml-2 font-semibold text-lg'>
-                            Registruji...
+                            {t('registering')}
                         </Text>
                     </View>
                 ) : (
                     <View className='flex-row items-center justify-center'>
                         <Ionicons name="person-add" size={20} color="white" />
                         <Text className='text-white ml-2 font-semibold text-lg'>
-                            Vytvořit účet
+                            {t('registerButton')}
                         </Text>
                     </View>
                 )}
@@ -231,9 +233,9 @@ export default function RegisterForm() {
 
             {/* Login Link */}
             <View className='flex-row justify-center items-center mt-4'>
-                <Text className='text-gray-400 text-sm'>Už máte účet? </Text>
+                <Text className='text-gray-400 text-sm'>{t('haveAccount')} </Text>
                 <TouchableOpacity onPress={() => router.push('/auth')}>
-                    <Text className='text-purple-400 text-sm font-medium'>Přihlaste se</Text>
+                    <Text className='text-purple-400 text-sm font-medium'>{t('signInHere')}</Text>
                 </TouchableOpacity>
             </View>
         </View>

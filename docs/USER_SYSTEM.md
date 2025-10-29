@@ -19,6 +19,7 @@ CREATE TABLE users (
     rank INTEGER DEFAULT 1,                 -- Rank uživatele
     xp INTEGER DEFAULT 0,                   -- Experience points
     achievements TEXT[] DEFAULT '{}',       -- Pole achievementů
+    friends TEXT[] DEFAULT '{}',            -- Pole ID přátel
     created_at TIMESTAMP DEFAULT NOW(),     -- Datum vytvoření
     updated_at TIMESTAMP DEFAULT NOW()      -- Datum aktualizace
 );
@@ -218,4 +219,131 @@ Systém je navržen pro snadné rozšíření:
 - Přidání nových sloupců do tabulky
 - Rozšíření achievement systému
 - Implementace rank systému
+- **Systém přátel** - implementován
+
+## Systém přátel
+
+Systém přátel umožňuje uživatelům přidávat a spravovat své přátele v aplikaci.
+
+### Databázová struktura
+- **friends** - Pole stringů obsahující ID přátel uživatele
+
+### Použití
+
+#### Přidání přítele
+```typescript
+import { UserService } from '@/lib/services/userService'
+// Nebo pomocí hook
+import { useUser, useFriends } from '@/lib/hooks/useUser'
+
+// Přímé použití UserService
+const addFriend = async (friendId: string) => {
+  const result = await UserService.addFriend(currentUserId, friendId)
+  if (result.success) {
+    console.log('Přítel přidán!')
+  } else {
+    console.error('Chyba:', result.error)
+  }
+}
+
+// Použití přes useUser hook
+function MyComponent() {
+  const { addFriend } = useUser()
+  
+  const handleAddFriend = async (friendId: string) => {
+    const result = await addFriend(friendId)
+    if (result.success) {
+      console.log('Přítel přidán!')
+    }
+  }
+}
+
+// Použití specializovaného useFriends hook
+function FriendsComponent() {
+  const { friends, loading, addFriend, removeFriend } = useFriends()
+  
+  return (
+    <View>
+      {loading ? (
+        <Text>Načítání přátel...</Text>
+      ) : (
+        friends.map(friend => (
+          <View key={friend.id}>
+            <Text>{friend.nickname}</Text>
+            <Button 
+              title="Odebrat" 
+              onPress={() => removeFriend(friend.id)} 
+            />
+          </View>
+        ))
+      )}
+    </View>
+  )
+}
+```
+
+#### Odebrání přítele
+```typescript
+const removeFriend = async (friendId: string) => {
+  const result = await UserService.removeFriend(currentUserId, friendId)
+  if (result.success) {
+    console.log('Přítel odebrán!')
+  }
+}
+```
+
+#### Získání seznamu přátel
+```typescript
+const loadFriends = async () => {
+  const { friends, error } = await UserService.getFriends(currentUserId)
+  if (!error) {
+    console.log('Přátelé:', friends)
+  }
+}
+```
+
+#### Kontrola přátelství
+```typescript
+const checkFriendship = async (userId: string) => {
+  const { isFriend, error } = await UserService.isFriend(currentUserId, userId)
+  if (!error) {
+    console.log('Je přítel:', isFriend)
+  }
+}
+```
+
+### Funkce systému přátel
+- **Přidání přítele** - `UserService.addFriend(userId, friendId)`
+- **Odebrání přítele** - `UserService.removeFriend(userId, friendId)`
+- **Seznam přátel** - `UserService.getFriends(userId)`
+- **Kontrola přátelství** - `UserService.isFriend(userId, friendId)`
+
+### API Reference
+
+#### UserService funkce
+- `addFriend(userId: string, friendId: string)` - Přidá přítele
+- `removeFriend(userId: string, friendId: string)` - Odebere přítele  
+- `getFriends(userId: string)` - Získá seznam přátel
+- `isFriend(userId: string, friendId: string)` - Zkontroluje přátelství
+
+#### useUser hook funkce
+- `addFriend(friendId: string)` - Přidá přítele aktuálnímu uživateli
+- `removeFriend(friendId: string)` - Odebere přítele aktuálnímu uživateli
+- `getFriends()` - Získá seznam přátel aktuálního uživatele
+- `isFriend(friendId: string)` - Zkontroluje přátelství s aktuálním uživatelem
+
+#### useFriends hook
+Specializovaný hook pro správu přátel s automatickým načítáním a aktualizací:
+- `friends: UserProfile[]` - Seznam přátel
+- `loading: boolean` - Stav načítání
+- `error: string | null` - Chybová zpráva
+- `addFriend(friendId: string)` - Přidá přítele a aktualizuje seznam
+- `removeFriend(friendId: string)` - Odebere přítele a aktualizuje seznam
+- `checkFriendship(friendId: string)` - Zkontroluje přátelství
+- `refetch()` - Znovu načte seznam přátel
+
+### Bezpečnost
+- Kontrola duplicitních přátel
+- Validace existujících uživatelů
+- Error handling pro všechny operace
 - Přidání dalších rolí

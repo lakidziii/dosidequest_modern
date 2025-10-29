@@ -3,6 +3,7 @@ import React from 'react'
 import { ImageBackground, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { images } from "@/constants/images"
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 
 const TabIcon = ({ focused, iconName, title }: any) => {
@@ -28,8 +29,7 @@ const TabIcon = ({ focused, iconName, title }: any) => {
 }
 
 const _Layout = () => {
-
-
+  const insets = useSafeAreaInsets()
 
   return (
     <Tabs screenOptions={
@@ -45,7 +45,7 @@ const _Layout = () => {
           backgroundColor: "#0f0D23",
           borderRadius: 50,
           marginHorizontal: 20,
-          marginBottom: 36,
+          marginBottom: Math.max(insets.bottom, 20), // Respektuje Safe Area
           height: 52,
           position: "absolute",
           overflow: "hidden",
