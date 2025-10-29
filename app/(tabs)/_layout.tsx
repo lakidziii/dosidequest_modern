@@ -1,11 +1,11 @@
 import { Tabs } from 'expo-router'
 import React from 'react'
-import { ImageBackground, Image, Text, ImageSourcePropType, View   } from 'react-native'
+import { ImageBackground, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { images } from "@/constants/images"
-import { icons } from "@/constants/icons"
 
 
-const TabIcon = ({focused, icon, title}: any) => {
+const TabIcon = ({ focused, iconName, title }: any) => {
   if (focused) {
     return (
     <ImageBackground
@@ -13,7 +13,7 @@ const TabIcon = ({focused, icon, title}: any) => {
              className='flex flex-row w-full flex-1 min-w-[112px] min-h-16 mt-4 justify-center items-center
              rounded-full overflow-hidden '
             >
-             <Image source={icon} tintColor="#151312" className="size-5" />
+             <Ionicons name={iconName} size={20} color="#151312" />
              <Text className="text-secondary_light text-base font-semibold ml-2">{title}</Text>
              </ImageBackground>
   )
@@ -21,7 +21,7 @@ const TabIcon = ({focused, icon, title}: any) => {
 
   return (
     <View className="size-full justify-center items-center mt-4 rounded-full">
-      <Image source={icon} tintColor="#A8B5DB" className="size-5" />
+      <Ionicons name={iconName} size={20} color="#A8B5DB" />
     </View>
   )
 
@@ -60,32 +60,32 @@ const _Layout = () => {
            title: 'Home',
            headerShown: false,
            tabBarIcon: ({ focused }) => (
-            <TabIcon
+           <TabIcon
             focused={focused}
-            icon={icons.home}
+            iconName="home"
             title="Home"
             />
            )
             }} 
            />
-         <Tabs.Screen name="profile" options={{ title: 'Profile', headerShown: false, tabBarIcon: ({focused})=> (
+           <Tabs.Screen name="videos" options={{ title: 'Videos', headerShown: false, tabBarIcon: ({focused})=> (
           <TabIcon
           focused={focused}
-          icon={icons.person}
-          title="Profile"
+          iconName="videocam"
+          title="Videos"
           />
          )}} />
          <Tabs.Screen name="friends" options={{ title: 'Friends', headerShown: false, tabBarIcon: ({focused})=> (
           <TabIcon
           focused={focused}
-          icon={icons.play}
+          iconName="people"
           title="Friends"
           />
          )}} />
          <Tabs.Screen name="settings" options={{ title: 'Settings', headerShown: false, tabBarIcon: ({focused})=> (
           <TabIcon
           focused={focused}
-          icon={icons.search}
+          iconName="settings"
           title="Settings"
           />
          )}} />

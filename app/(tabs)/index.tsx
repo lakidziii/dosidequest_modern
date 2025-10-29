@@ -9,7 +9,16 @@ export default function Index() {
     <>
       <View className='flex-1 bg-primary_light'>
       <Image source={images.bg} className='absolute w-full z-0'/>
-      <HeroSection />
+      <ScrollView
+        className='flex-1'
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 140 }}
+      >
+        <View className="flex flex-col items-center justify-center" >
+          <Image source={images.sudo} className='w-[15rem] h-[15rem] mt-[1.5rem]'/>
+        </View>
+        <HeroSection />
+      </ScrollView>
 
       </View>
     </>
