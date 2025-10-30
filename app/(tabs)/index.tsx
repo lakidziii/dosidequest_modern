@@ -3,8 +3,18 @@ import {images} from "@/constants/images"
 import {icons} from "@/constants/icons"
 import HeroSection from '../components/Home/HeroSection';
 import AnalyticsSection from '../components/Home/AnalyticsSection';
+import { useEffect } from 'react';
 
 export default function Index() {
+  useEffect(() => {
+    console.log('🏠 (tabs)/index.tsx - Home page mounted successfully!')
+    return () => {
+      console.log('🏠 (tabs)/index.tsx - Home page unmounting')
+    }
+  }, [])
+
+  console.log('🏠 (tabs)/index.tsx - Rendering home page')
+
   return (
     <>
       <View className='flex-1 bg-primary_light'>

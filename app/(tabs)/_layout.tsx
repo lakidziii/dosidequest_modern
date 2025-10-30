@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { ImageBackground, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { images } from "@/constants/images"
@@ -30,6 +30,15 @@ const TabIcon = ({ focused, iconName, title }: any) => {
 
 const _Layout = () => {
   const insets = useSafeAreaInsets()
+
+  useEffect(() => {
+    console.log('🏠 (tabs)/_layout.tsx - Tabs layout mounted')
+    return () => {
+      console.log('🏠 (tabs)/_layout.tsx - Tabs layout unmounting')
+    }
+  }, [])
+
+  console.log('🏠 (tabs)/_layout.tsx - Rendering tabs layout')
 
   return (
     <Tabs screenOptions={
@@ -82,11 +91,11 @@ const _Layout = () => {
           title="Friends"
           />
          )}} />
-         <Tabs.Screen name="settings" options={{ title: 'Settings', headerShown: false, tabBarIcon: ({focused})=> (
+         <Tabs.Screen name="more" options={{ title: 'More', headerShown: false, tabBarIcon: ({focused})=> (
           <TabIcon
           focused={focused}
-          iconName="settings"
-          title="Settings"
+          iconName="ellipsis-horizontal"
+          title="More"
           />
          )}} />
     </Tabs>

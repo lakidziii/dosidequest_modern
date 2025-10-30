@@ -123,8 +123,8 @@ export class UserService {
           role: 'user',
           rank: 1,
           xp: 0,
-          achievements: [],
-          friends: []  // Inicializace prázdného seznamu přátel
+          achievements: []
+          // Odstraněno friends: [] - používáme nový systém friendships tabulky
         })
         .select()
         .single()
@@ -144,7 +144,7 @@ export class UserService {
     try {
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, nickname, email, role, rank, xp, achievements, friends, created_at')
+        .select('id, username, nickname, email, role, rank, xp, achievements, created_at')
         .eq('username', username)
         .single()
 
@@ -283,7 +283,7 @@ export class UserService {
     try {
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, nickname, role, rank, xp, achievements, friends, created_at')
+        .select('id, username, nickname, role, rank, xp, achievements, created_at')
         .order('xp', { ascending: false })
         .limit(limit)
 
@@ -328,7 +328,7 @@ export class UserService {
       
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, nickname, role, rank, xp, achievements, friends, created_at')
+        .select('id, username, nickname, role, rank, xp, achievements, created_at')
         .limit(limit)
 
       console.log('Všichni uživatelé - data:', data, 'error:', error)
@@ -351,7 +351,7 @@ export class UserService {
       
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, nickname, role, rank, xp, achievements, friends, created_at')
+        .select('id, username, nickname, role, rank, xp, achievements, created_at')
         .or(`username.ilike.%${query}%,nickname.ilike.%${query}%`)
         .limit(limit)
 
@@ -383,31 +383,14 @@ export class UserService {
     try {
       console.log(`UserService.removeFriend: Odebírám přítele ${friendId} pro uživatele ${userId}`)
       
-      // Nejdříve získáme aktuální seznam přátel
-      const { data: currentUser, error: fetchError } = await supabase
-        .from('users')
-        .select('friends')
-        .eq('id', userId)
-        .single()
-
-      if (fetchError) {
-        console.error('UserService.removeFriend: Chyba při načítání přátel:', fetchError)
-        return { success: false, error: fetchError.message }
-      }
-
-      const currentFriends = currentUser.friends || []
-      
-      // Odebereme přítele ze seznamu
-      const newFriends = currentFriends.filter(id => id !== friendId)
-
-      // Aktualizujeme seznam přátel
+      // Smažeme přátelství z tabulky friendships
       const { error } = await supabase
-        .from('users')
-        .update({ friends: newFriends })
-        .eq('id', userId)
+        .from('friendships')
+        .delete()
+        .or(`and(user1_id.eq.${userId},user2_id.eq.${friendId}),and(user1_id.eq.${friendId},user2_id.eq.${userId})`)
 
       if (error) {
-        console.error('UserService.removeFriend: Chyba při aktualizaci přátel:', error)
+        console.error('UserService.removeFriend: Chyba při mazání přátelství:', error)
         return { success: false, error: error.message }
       }
 
@@ -422,41 +405,33 @@ export class UserService {
   // Získání seznamu přátel s jejich daty
   static async getFriends(userId: string): Promise<{ friends: UserProfile[]; error: string | null }> {
     try {
-      console.log(`UserService.getFriends: Načítám přátele pro uživatele ${userId}`)
-      
-      // Nejdříve získáme seznam ID přátel
-      const { data: currentUser, error: fetchError } = await supabase
-        .from('users')
-        .select('friends')
-        .eq('id', userId)
-        .single()
+      // Získáme ID přátel pomocí databázové funkce
+      const { data: friendIds, error: friendsError } = await supabase
+        .rpc('get_user_friends', { uid: userId })
 
-      if (fetchError) {
-        console.error('UserService.getFriends: Chyba při načítání ID přátel:', fetchError)
-        return { friends: [], error: fetchError.message }
+      if (friendsError) {
+        console.error('Chyba při načítání přátel:', friendsError)
+        return { friends: [], error: friendsError.message }
       }
 
-      const friendIds = currentUser.friends || []
-      
-      if (friendIds.length === 0) {
+      if (!friendIds || friendIds.length === 0) {
         return { friends: [], error: null }
       }
 
       // Načteme data všech přátel
       const { data: friendsData, error } = await supabase
         .from('users')
-        .select('id, username, nickname, role, rank, xp, achievements, friends, created_at')
+        .select('id, username, nickname, role, rank, xp, achievements, created_at')
         .in('id', friendIds)
 
       if (error) {
-        console.error('UserService.getFriends: Chyba při načítání dat přátel:', error)
+        console.error('Chyba při načítání dat přátel:', error)
         return { friends: [], error: error.message }
       }
 
-      console.log(`UserService.getFriends: Načteno ${friendsData?.length || 0} přátel`)
       return { friends: friendsData || [], error: null }
     } catch (error) {
-      console.error('UserService.getFriends: Neočekávaná chyba:', error)
+      console.error('Neočekávaná chyba při načítání přátel:', error)
       return { friends: [], error: 'Chyba při načítání přátel' }
     }
   }
@@ -464,19 +439,18 @@ export class UserService {
   // Kontrola, zda je uživatel přítel
   static async isFriend(userId: string, friendId: string): Promise<{ isFriend: boolean; error: string | null }> {
     try {
-      const { data: currentUser, error: fetchError } = await supabase
-        .from('users')
-        .select('friends')
-        .eq('id', userId)
-        .single()
+      // Použijeme databázovou funkci are_friends
+      const { data, error } = await supabase
+        .rpc('are_friends', { user1: userId, user2: friendId })
 
-      if (fetchError) {
-        return { isFriend: false, error: fetchError.message }
+      if (error) {
+        console.error('Chyba při kontrole přátelství:', error)
+        return { isFriend: false, error: error.message }
       }
 
-      const friends = currentUser.friends || []
-      return { isFriend: friends.includes(friendId), error: null }
+      return { isFriend: data || false, error: null }
     } catch (error) {
+      console.error('Neočekávaná chyba při kontrole přátelství:', error)
       return { isFriend: false, error: 'Chyba při kontrole přátelství' }
     }
   }
@@ -542,7 +516,7 @@ export class UserService {
       // Najdeme žádost o přátelství
       const { data: request, error: requestError } = await supabase
         .from('friend_requests')
-        .select('id')
+        .select('*')
         .eq('from_user_id', fromUserId)
         .eq('to_user_id', userId)
         .eq('status', 'pending')
@@ -551,86 +525,38 @@ export class UserService {
       console.log('Nalezená žádost:', { request, requestError })
 
       if (requestError || !request) {
-        return { success: false, error: 'Žádost o přátelství neexistuje' }
+        console.error('Žádost nenalezena:', requestError)
+        return { success: false, error: 'Žádost o přátelství nebyla nalezena' }
       }
 
-      // Získáme aktuální data obou uživatelů
-      const { data: userData, error: userError } = await supabase
-        .from('users')
-        .select('friends')
-        .eq('id', userId)
-        .single()
+      // Vytvoříme přátelství pomocí databázové funkce
+      const { data: friendshipResult, error: friendshipError } = await supabase
+        .rpc('create_friendship', {
+          user1: userId,
+          user2: fromUserId
+        })
 
-      const { data: fromUserData, error: fromUserError } = await supabase
-        .from('users')
-        .select('friends')
-        .eq('id', fromUserId)
-        .single()
-
-      console.log('Aktuální přátelé:', {
-        userData: userData?.friends || [],
-        fromUserData: fromUserData?.friends || [],
-        userError,
-        fromUserError
-      })
-
-      if (userError || fromUserError) {
-        return { success: false, error: 'Chyba při načítání uživatelů' }
+      if (friendshipError) {
+        console.error('Chyba při vytváření přátelství:', friendshipError)
+        return { success: false, error: 'Chyba při vytváření přátelství' }
       }
 
-      // Přidáme do přátel (kontrolujeme duplicity)
-      const currentUserFriends = userData.friends || []
-      const currentFromUserFriends = fromUserData.friends || []
-      
-      const updatedUserFriends = currentUserFriends.includes(fromUserId) 
-        ? currentUserFriends 
-        : [...currentUserFriends, fromUserId]
-      
-      const updatedFromUserFriends = currentFromUserFriends.includes(userId) 
-        ? currentFromUserFriends 
-        : [...currentFromUserFriends, userId]
-
-      console.log('Nové seznamy přátel:', {
-        updatedUserFriends,
-        updatedFromUserFriends
-      })
-
-      // Aktualizujeme oba uživatele a označíme žádost jako přijatou
-      const { error: updateUserError } = await supabase
-        .from('users')
-        .update({ friends: updatedUserFriends })
-        .eq('id', userId)
-
-      const { error: updateFromUserError } = await supabase
-        .from('users')
-        .update({ friends: updatedFromUserFriends })
-        .eq('id', fromUserId)
-
+      // Označíme žádost jako přijatou
       const { error: updateRequestError } = await supabase
         .from('friend_requests')
         .update({ status: 'accepted' })
         .eq('id', request.id)
 
-      console.log('Výsledky aktualizací:', {
-        updateUserError,
-        updateFromUserError,
-        updateRequestError
-      })
-
-      if (updateUserError || updateFromUserError || updateRequestError) {
-        console.error('Chyby při aktualizaci:', {
-          updateUserError,
-          updateFromUserError,
-          updateRequestError
-        })
-        return { success: false, error: 'Chyba při přijímání žádosti' }
+      if (updateRequestError) {
+        console.error('Chyba při aktualizaci žádosti:', updateRequestError)
+        return { success: false, error: 'Chyba při označení žádosti jako přijatá' }
       }
 
-      console.log('UserService.acceptFriendRequest: Žádost úspěšně přijata')
+      console.log('UserService.acceptFriendRequest: Žádost úspěšně přijata, přátelství vytvořeno')
       return { success: true, error: null }
     } catch (error) {
       console.error('UserService.acceptFriendRequest: Neočekávaná chyba:', error)
-      return { success: false, error: 'Chyba při přijímání žádosti o přátelství' }
+      return { success: false, error: 'Neočekávaná chyba při přijímání žádosti' }
     }
   }
 
@@ -875,6 +801,43 @@ export class UserService {
     } catch (error) {
       console.error('UserService.getFriendRequests: Neočekávaná chyba:', error)
       return { requests: [], error: 'Chyba při načítání žádostí o přátelství' }
+    }
+  }
+
+  // Funkce pro zobrazení přátel konkrétního uživatele (pro debugging)
+  static async getUserFriends(userId: string): Promise<{ friends: string[]; userInfo?: any; error?: string }> {
+    try {
+      console.log('Načítám přátele pro uživatele:', userId)
+      
+      // Získáme seznam přátel z nové friendships tabulky
+      const { data: friendIds, error: friendsError } = await supabase
+        .rpc('get_user_friends', { uid: userId })
+
+      if (friendsError) {
+        console.error('Chyba při načítání přátel:', friendsError)
+        return { friends: [], error: friendsError.message }
+      }
+
+      // Získáme základní info o uživateli
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('id, username, nickname')
+        .eq('id', userId)
+        .single()
+
+      if (userError) {
+        console.error('Chyba při načítání uživatele:', userError)
+        return { friends: friendIds || [], error: userError.message }
+      }
+
+      console.log('Data uživatele:', userData, 'Přátelé:', friendIds)
+      return { 
+        friends: friendIds || [], 
+        userInfo: userData 
+      }
+    } catch (error) {
+      console.error('Neočekávaná chyba při načítání přátel:', error)
+      return { friends: [], error: 'Neočekávaná chyba' }
     }
   }
 

@@ -298,20 +298,31 @@ export function useFriends(userId?: string) {
   }, [targetUserId])
 
   const loadFriends = async () => {
-    if (!targetUserId) return
+    if (!targetUserId) return { friendsCount: 0, error: 'Žádný uživatel není přihlášen' }
 
+    console.log('🔄 useFriends.loadFriends: Začínám načítání přátel pro:', targetUserId)
     setLoading(true)
     setError(null)
     
     const { friends: friendsList, error: friendsError } = await UserService.getFriends(targetUserId)
     
-    if (friendsError) {
-      setError(friendsError)
-    } else {
-      setFriends(friendsList)
-    }
+    console.log('🔄 useFriends.loadFriends: Výsledek načítání:', {
+      friendsCount: friendsList?.length || 0,
+      friends: friendsList,
+      error: friendsError
+    })
     
-    setLoading(false)
+    if (friendsError) {
+      console.error('❌ useFriends.loadFriends: Chyba při načítání přátel:', friendsError)
+      setError(friendsError)
+      setLoading(false)
+      return { friendsCount: 0, error: friendsError }
+    } else {
+      console.log('✅ useFriends.loadFriends: Nastavuji přátele, počet:', friendsList.length)
+      setFriends(friendsList)
+      setLoading(false)
+      return { friendsCount: friendsList.length, error: null }
+    }
   }
 
   const addFriend = async (friendId: string) => {

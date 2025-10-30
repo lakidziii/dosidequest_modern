@@ -47,6 +47,65 @@ const Friends = () => {
     testDB()
   }, [])
 
+  // Funkce pro zobrazení přátel aktuálního uživatele
+  const showMyFriends = async () => {
+    if (!currentUser) {
+      Alert.alert('Chyba', 'Nejste přihlášeni')
+      return
+    }
+
+    const result = await UserService.getUserFriends(currentUser.id)
+    if (result.friends.length === 0) {
+      Alert.alert('Moji přátelé', 'Nemáte žádné přátele')
+    } else {
+      const friendsInfo = `Počet přátel: ${result.friends.length}\nID přátel: ${result.friends.join(', ')}`
+      Alert.alert('Moji přátelé', friendsInfo)
+    }
+  }
+
+  // Funkce pro kontrolu oboustranného přátelství
+  const checkMutualFriendship = async () => {
+    if (!currentUser) {
+      Alert.alert('Chyba', 'Nejste přihlášeni')
+      return
+    }
+
+    // Získáme všechny žádosti pro debugging
+    const allRequests = await UserService.getAllFriendRequests()
+    console.log('🔍 Všechny žádosti v databázi:', allRequests)
+
+    // Najdeme posledního uživatele, kterému jsme poslali žádost
+    const myOutgoingRequests = allRequests.requests?.filter(req => req.from_user_id === currentUser.id) || []
+    
+    if (myOutgoingRequests.length === 0) {
+      Alert.alert('Info', 'Nemáte žádné odeslané žádosti')
+      return
+    }
+
+    const lastRequest = myOutgoingRequests[myOutgoingRequests.length - 1]
+    const otherUserId = lastRequest.to_user_id
+
+    console.log('🔍 Kontroluji oboustranné přátelství mezi:', currentUser.id, 'a', otherUserId)
+
+    // Zkontrolujeme přátelství pomocí nového systému
+    const friendshipResult = await UserService.isFriend(currentUser.id, otherUserId)
+    
+    if (friendshipResult.error) {
+      Alert.alert('Chyba', `Chyba při kontrole přátelství: ${friendshipResult.error}`)
+      return
+    }
+
+    const areFriends = friendshipResult.isFriend
+
+    const message = `Kontrola přátelství s uživatelem ${otherUserId}:
+    
+Jsou přátelé: ${areFriends ? '✅ ANO' : '❌ NE'}
+
+Status: ${areFriends ? 'Přátelství existuje v databázi' : 'Přátelství neexistuje'}`
+
+    Alert.alert('Kontrola oboustranného přátelství', message)
+  }
+
   // Funkce pro zobrazení všech žádostí v databázi
   const showAllRequests = async () => {
     const result = await UserService.getAllFriendRequests()
@@ -233,8 +292,9 @@ const Friends = () => {
   // Funkce pro přijetí žádosti o přátelství
   const handleAcceptRequest = async (fromUserId: string) => {
     const result = await acceptRequest(fromUserId)
+    
     if (result.success) {
-      refetchFriends() // Aktualizujeme seznam přátel
+      await refetchFriends() // Aktualizujeme seznam přátel
       Alert.alert('Úspěch', 'Žádost o přátelství byla přijata!')
     } else {
       Alert.alert('Chyba', result.error || 'Chyba při přijímání žádosti')
@@ -291,38 +351,6 @@ const Friends = () => {
                 >
                   <Ionicons name="person-add" size={18} color="#A8B5DB" />
                 </TouchableOpacity>
-                
-                {/* Test tlačítko pro vytvoření žádosti PRO aktuálního uživatele */}
-                <TouchableOpacity
-                  onPress={createTestRequest}
-                  className="bg-[#6EC1FF] border border-[#2a293c] rounded-2xl px-2 py-2"
-                >
-                  <Text className="text-[#151312] text-xs font-semibold">IN</Text>
-                </TouchableOpacity>
-                
-                {/* Test tlačítko pro vytvoření žádosti OD aktuálního uživatele */}
-                <TouchableOpacity
-                  onPress={createSimpleTest}
-                  className="bg-[#FF6B6B] border border-[#2a293c] rounded-2xl px-2 py-2"
-                >
-                  <Text className="text-white text-xs font-semibold">OUT</Text>
-                </TouchableOpacity>
-                
-                {/* Tlačítko pro vymazání všech žádostí */}
-                <TouchableOpacity
-                  onPress={clearAllRequests}
-                  className="bg-[#FF4444] border border-[#2a293c] rounded-2xl px-2 py-2"
-                >
-                  <Ionicons name="trash" size={16} color="white" />
-                </TouchableOpacity>
-                
-                {/* Tlačítko pro zobrazení všech žádostí */}
-                <TouchableOpacity
-                  onPress={showAllRequests}
-                  className="bg-[#9B59B6] border border-[#2a293c] rounded-2xl px-2 py-2"
-                >
-                  <Ionicons name="eye" size={16} color="white" />
-                </TouchableOpacity>
               </View>
             </View>
           </View>
@@ -373,7 +401,7 @@ const Friends = () => {
                 )}
               </View>
             </FriendsSection>
-          )}
+      )}
 
           {/* Friends List */}
           <FriendsSection title={`Přátelé (${friends.length})`}>
